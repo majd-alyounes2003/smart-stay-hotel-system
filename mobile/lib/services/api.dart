@@ -1,0 +1,107 @@
+import 'dart:convert';
+import 'package:http/http.dart' as http;
+import 'package:shared_preferences/shared_preferences.dart';
+import '../config.dart';
+
+/// خطأ جاي من السيرفر (مثلاً خطأ تحقق 422)
+class ApiException implements Exception {
+  final String message;
+  final Map<String, dynamic> errors;
+  final int statusCode;
+  ApiException(this.message, this.statusCode, [this.errors = const {}]);
+
+  /// أول رسالة خطأ واضحة
+  String get firstError {
+    if (errors.isNotEmpty) {
+      final first = errors.values.first;
+      if (first is List && first.isNotEmpty) return first.first.toString();
+    }
+    return message;
+  }
+
+  @override
+  String toString() => firstError;
+}
+
+/// تحويل أي رقم جاي من JSON لـ double
+double toD(dynamic v) => v is num ? v.toDouble() : double.tryParse('$v') ?? 0;
+
+/// كلاس واحد مسؤول عن كل الاتصال بالسيرفر
+class Api {
+  static String? _token;
+  static Map<String, dynamic>? currentUser;
+
+  static Future<void> loadToken() async {
+    final prefs = await SharedPreferences.getInstance();
+    _token = prefs.getString('token');
+  }
+
+  static bool get isLoggedIn => _token != null;
+
+  static Future<void> _saveToken(String? token) async {
+    _token = token;
+    final prefs = await SharedPreferences.getInstance();
+    if (token == null) {
+      await prefs.remove('token');
+    } else {
+      await prefs.setString('token', token);
+    }
+  }
+
+  static Map<String, String> get _headers => {
+        'Accept': 'application/json',
+        'Content-Type': 'application/json',
+        if (_token != null) 'Authorization': 'Bearer $_token',
+      };
+
+  static Uri _uri(String path, [Map<String, String>? query]) =>
+      Uri.parse('${Config.baseUrl}$path').replace(queryParameters: query);
+
+  static dynamic _handle(http.Response res) {
+    final body = res.body.isEmpty ? null : jsonDecode(utf8.decode(res.bodyBytes));
+    if (res.statusCode >= 200 && res.statusCode < 300) return body;
+    if (res.statusCode == 401) _saveToken(null);
+    final map = body is Map<String, dynamic> ? body : <String, dynamic>{};
+    throw ApiException(
+      map['message']?.toString() ?? 'صار خطأ (${res.statusCode})',
+      res.statusCode,
+      (map['errors'] as Map<String, dynamic>?) ?? {},
+    );
+  }
+
+  static Future<dynamic> get(String path, [Map<String, String>? query]) async =>
+      _handle(await http.get(_uri(path, query), headers: _headers));
+
+  static Future<dynamic> post(String path, [Map<String, dynamic>? data]) async =>
+      _handle(await http.post(_uri(path), headers: _headers, body: jsonEncode(data ?? {})));
+
+  static Future<dynamic> put(String path, Map<String, dynamic> data) async =>
+      _handle(await http.put(_uri(path), headers: _headers, body: jsonEncode(data)));
+
+  // ===== تسجيل الدخول =====
+  static Future<void> login(String email, String password) async {
+    final res = await post('/login', {'email': email, 'password': password});
+    currentUser = res['user'];
+    await _saveToken(res['token']);
+  }
+
+  static Future<void> register(Map<String, dynamic> data) async {
+    final res = await post('/register', data);
+    currentUser = res['user'];
+    await _saveToken(res['token']);
+  }
+
+  static Future<Map<String, dynamic>> me() async {
+    final res = await get('/me');
+    currentUser = res['user'];
+    return res;
+  }
+
+  static Future<void> logout() async {
+    try {
+      await post('/logout');
+    } catch (_) {}
+    currentUser = null;
+    await _saveToken(null);
+  }
+}
