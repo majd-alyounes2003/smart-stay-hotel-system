@@ -1,8 +1,10 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import '../l10n/l10n.dart';
 import '../services/api.dart';
+import '../theme.dart';
 
-/// تتبّع حالة الطلبات، وبيتحدّث لحالو كل 10 ثواني
+/// Order tracking; refreshes by itself every 10 seconds.
 class OrdersScreen extends StatefulWidget {
   const OrdersScreen({super.key});
   @override
@@ -39,42 +41,56 @@ class _OrdersScreenState extends State<OrdersScreen> {
     }
   }
 
+  Color _color(String s) => switch (s) {
+        'ready' || 'delivered' => Brand.success,
+        'cancelled' => Brand.danger,
+        _ => Brand.burgundy,
+      };
+
   @override
   Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
     return Scaffold(
-      appBar: AppBar(title: const Text('طلباتي')),
+      appBar: AppBar(title: Text(tr(context, 'orders.title')), actions: const [LanguageButton()]),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : RefreshIndicator(
               onRefresh: _load,
               child: _orders.isEmpty
-                  ? ListView(children: const [Padding(padding: EdgeInsets.all(40), child: Center(child: Text('ما عندك طلبات')))])
+                  ? ListView(children: [Padding(padding: const EdgeInsets.all(40), child: Center(child: Text(tr(context, 'orders.none'))))])
                   : ListView.builder(
                       padding: const EdgeInsets.all(12),
                       itemCount: _orders.length,
                       itemBuilder: (_, i) {
                         final o = _orders[i];
-                        final step = _steps.indexOf(o['status']);
-                        final items = (o['items'] as List).map((it) => '${it['quantity']}× ${it['menu_item']['name']}').join('، ');
+                        final status = o['status'] as String;
+                        final step = _steps.indexOf(status);
+                        final items = (o['items'] as List)
+                            .map((it) => '${it['quantity']} × ${trField(context, it['menu_item'], 'name')}')
+                            .join(Localizations.localeOf(context).languageCode == 'en' ? ', ' : '، ');
+                        final typeLabel = tr(context, o['type'] == 'room_service' ? 'menu.type_room' : 'menu.type_table');
                         return Card(
                           child: Padding(
-                            padding: const EdgeInsets.all(12),
+                            padding: const EdgeInsets.all(14),
                             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                               Row(children: [
-                                Text('طلب #${o['id']} · ${o['type_label']}', style: const TextStyle(fontWeight: FontWeight.bold)),
-                                const Spacer(),
-                                Chip(label: Text(o['status_label'])),
+                                Expanded(
+                                  child: Text('${tr(context, 'orders.order_n', {'id': o['id']})} · $typeLabel',
+                                      style: text.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
+                                ),
+                                StatusChip(tr(context, 'status.order.$status'), color: _color(status)),
                               ]),
-                              Text(items, style: const TextStyle(color: Colors.grey)),
-                              const SizedBox(height: 8),
-                              // شريط تقدّم الطلب
-                              if (o['status'] != 'cancelled')
+                              const SizedBox(height: 4),
+                              Text(items, style: text.bodySmall?.copyWith(color: Brand.muted)),
+                              const SizedBox(height: 10),
+                              if (status != 'cancelled')
                                 LinearProgressIndicator(value: (step + 1) / _steps.length, minHeight: 6, borderRadius: BorderRadius.circular(4)),
-                              const SizedBox(height: 6),
+                              const SizedBox(height: 8),
                               Row(children: [
-                                Text('\$${toD(o['total']).toStringAsFixed(2)}', style: const TextStyle(fontWeight: FontWeight.bold)),
+                                Text(money(o['total']), style: text.titleSmall?.copyWith(color: Brand.burgundy, fontWeight: FontWeight.w700)),
                                 const SizedBox(width: 8),
-                                if (o['charge_to_room'] == true) const Text('(عفاتورة الغرفة)', style: TextStyle(color: Colors.grey)),
+                                if (o['charge_to_room'] == true)
+                                  Text('(${tr(context, 'orders.on_bill')})', style: text.bodySmall?.copyWith(color: Brand.muted)),
                               ]),
                             ]),
                           ),

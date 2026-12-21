@@ -2,15 +2,16 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import '../config.dart';
+import '../l10n/l10n.dart';
 
-/// خطأ جاي من السيرفر (مثلاً خطأ تحقق 422)
+/// An error returned by the server (for example a 422 validation error).
 class ApiException implements Exception {
   final String message;
   final Map<String, dynamic> errors;
   final int statusCode;
   ApiException(this.message, this.statusCode, [this.errors = const {}]);
 
-  /// أول رسالة خطأ واضحة
+  /// The first readable error message.
   String get firstError {
     if (errors.isNotEmpty) {
       final first = errors.values.first;
@@ -23,10 +24,10 @@ class ApiException implements Exception {
   String toString() => firstError;
 }
 
-/// تحويل أي رقم جاي من JSON لـ double
+/// Read any JSON number as a double.
 double toD(dynamic v) => v is num ? v.toDouble() : double.tryParse('$v') ?? 0;
 
-/// كلاس واحد مسؤول عن كل الاتصال بالسيرفر
+/// Every call to the Laravel API goes through this class.
 class Api {
   static String? _token;
   static Map<String, dynamic>? currentUser;
@@ -51,6 +52,8 @@ class Api {
   static Map<String, String> get _headers => {
         'Accept': 'application/json',
         'Content-Type': 'application/json',
+        // The server answers (messages, labels, bill lines) in the app's language.
+        'Accept-Language': AppLanguage.instance.value,
         if (_token != null) 'Authorization': 'Bearer $_token',
       };
 
@@ -63,7 +66,7 @@ class Api {
     if (res.statusCode == 401) _saveToken(null);
     final map = body is Map<String, dynamic> ? body : <String, dynamic>{};
     throw ApiException(
-      map['message']?.toString() ?? 'صار خطأ (${res.statusCode})',
+      map['message']?.toString() ?? trFor(AppLanguage.instance.value, 'error.generic', {'code': res.statusCode}),
       res.statusCode,
       (map['errors'] as Map<String, dynamic>?) ?? {},
     );
@@ -78,7 +81,7 @@ class Api {
   static Future<dynamic> put(String path, Map<String, dynamic> data) async =>
       _handle(await http.put(_uri(path), headers: _headers, body: jsonEncode(data)));
 
-  // ===== تسجيل الدخول =====
+  // ===== Authentication =====
   static Future<void> login(String email, String password) async {
     final res = await post('/login', {'email': email, 'password': password});
     currentUser = res['user'];

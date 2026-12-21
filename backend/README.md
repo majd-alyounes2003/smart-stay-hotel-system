@@ -1,66 +1,63 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Smart Stay — Laravel website and API
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+## Features
 
-## About Laravel
+- **Public website**
+  - Home
+  - About
+  - Rooms & Suites, with a details page for each room
+  - Restaurant: menu by category, featured dishes and table reservation
+  - Gallery with a lightbox
+  - Services
+  - Contact: form and map
+  - A combined booking page
+- **Guests**
+  - Room booking
+  - Digital key (QR code, drawn in the browser)
+  - Unified bill
+  - Food ordering to the table or as room service, with allergy warnings
+- **Staff**
+  - Dashboard
+  - Bookings with check-in and check-out
+  - Room status
+  - Menu management in three languages, with featured dishes
+  - Table reservations
+  - Contact messages
+  - Kitchen display
+- **API** (Sanctum) for the Flutter app. It answers in the language of the `Accept-Language` header.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Languages (AR / EN / FA)
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+- **Interface texts**
+  - They live in `lang/{ar,en,fa}.json`.
+  - These files are generated from one source, `lang/source/part*.py`, where each key has its three translations side by side.
+  - After editing the source, run `python3 lang/source/build.py`.
+- **Instant switching**
+  - The server renders the chosen language.
+  - Every text also carries `data-i18n` keys.
+  - `public/js/app.js` downloads the dictionary (`/i18n/{locale}.json`) and translates the page in place. It also swaps RTL/LTR and the fonts, and saves the choice in `localStorage` and in a cookie.
+- **Database content** (room types, menu categories, dishes): Arabic is in the main columns, and English and Persian are in the `translations` JSON column.
+- **Bill lines** keep a translation key in `folio_items.meta`, so they show in the reader's language.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Hotel details
 
-## Learning Laravel
+The name, phone numbers, email addresses, address (per language), map position, check-in and check-out times, restaurant hours and social links are read from `.env`. The variables are `HOTEL_*` and `RESTAURANT_*`; see `.env.example`.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+**Replace the sample values with the hotel's real details before going live.** A social link left empty is hidden.
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+Only the services the system really provides are shown, in `config/hotel.php` → `services`. Texts for breakfast, parking, a pool, airport transfer and laundry are already translated. To show one, add it to that list.
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## Tests
 
-## Laravel Sponsors
+```bash
+php artisan test
+```
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+The tests cover:
 
-### Premium Partners
-
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[WebReinvent](https://webreinvent.com/)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Jump24](https://jump24.co.uk)**
-- **[Redberry](https://redberry.international/laravel/)**
-- **[Active Logic](https://activelogic.com)**
-- **[byte5](https://byte5.de)**
-- **[OP.GG](https://op.gg)**
-
-## Contributing
-
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
-
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+- every public page in every language
+- that the three dictionaries have the same keys
+- the contact form, table reservations and room booking
+- room-service orders charged to the room
+- role protection
+- the multilingual API

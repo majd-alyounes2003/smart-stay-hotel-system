@@ -38,7 +38,7 @@ return [
         'subject' => 'موضوع', 'message' => 'پیام', 'check_in' => 'تاریخ ورود', 'check_out' => 'تاریخ خروج',
         'guests' => 'تعداد مهمانان', 'room_type_id' => 'نوع اتاق', 'date' => 'تاریخ', 'time' => 'ساعت',
         'party_size' => 'تعداد نفرات', 'notes' => 'یادداشت', 'table_number' => 'شماره میز', 'type' => 'نوع سفارش',
-        'allergies' => 'حساسیت‌ها', 'price' => 'قیمت', 'image_url' => 'نشانی تصویر', 'quantities' => 'تعدادها',
+        'allergies' => 'حساسیت‌ها', 'price' => 'قیمت', 'image_url' => 'نشانی تصویر', 'quantities' => 'تعدادها', 'items' => 'غذاهای سفارش', 'items.*.quantity' => 'تعداد',
         'menu_category_id' => 'دسته', 'status' => 'وضعیت', 'description' => 'توضیح',
     ],
     'values' => ['type' => ['table' => 'میز در رستوران', 'room_service' => 'سرویس اتاق']],

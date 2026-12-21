@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import '../l10n/l10n.dart';
 import '../services/api.dart';
+import '../theme.dart';
 import 'home_screen.dart';
 
 class RegisterScreen extends StatefulWidget {
@@ -32,7 +34,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
     } on ApiException catch (e) {
       setState(() => _error = e.firstError);
     } catch (_) {
-      setState(() => _error = 'ما قدرنا نتصل بالسيرفر.');
+      setState(() => _error = tr(context, 'error.connection'));
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -41,23 +43,32 @@ class _RegisterScreenState extends State<RegisterScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('حساب جديد')),
+      appBar: AppBar(title: Text(tr(context, 'auth.register_title')), actions: const [LanguageButton()]),
       body: ListView(
         padding: const EdgeInsets.all(20),
         children: [
-          TextField(controller: _name, decoration: const InputDecoration(labelText: 'الاسم الكامل')),
+          TextField(controller: _name, autofillHints: const [AutofillHints.name],
+              decoration: InputDecoration(labelText: tr(context, 'auth.full_name'), prefixIcon: const Icon(Icons.person_outline))),
           const SizedBox(height: 12),
-          TextField(controller: _email, keyboardType: TextInputType.emailAddress, decoration: const InputDecoration(labelText: 'الإيميل')),
+          TextField(controller: _email, keyboardType: TextInputType.emailAddress, textDirection: TextDirection.ltr,
+              autofillHints: const [AutofillHints.email],
+              decoration: InputDecoration(labelText: tr(context, 'auth.email'), prefixIcon: const Icon(Icons.mail_outline))),
           const SizedBox(height: 12),
-          TextField(controller: _phone, keyboardType: TextInputType.phone, decoration: const InputDecoration(labelText: 'رقم الموبايل')),
+          TextField(controller: _phone, keyboardType: TextInputType.phone, textDirection: TextDirection.ltr,
+              autofillHints: const [AutofillHints.telephoneNumber],
+              decoration: InputDecoration(labelText: tr(context, 'auth.phone'), prefixIcon: const Icon(Icons.phone_outlined))),
           const SizedBox(height: 12),
-          TextField(controller: _password, obscureText: true, decoration: const InputDecoration(labelText: 'كلمة السر (8 أحرف عالأقل)')),
+          TextField(controller: _password, obscureText: true, autofillHints: const [AutofillHints.newPassword],
+              decoration: InputDecoration(labelText: tr(context, 'auth.password'), helperText: tr(context, 'auth.password_hint'),
+                  prefixIcon: const Icon(Icons.lock_outline))),
           const SizedBox(height: 12),
-          TextField(controller: _allergies, decoration: const InputDecoration(
-              labelText: 'الحساسيات الغذائية (اختياري)', hintText: 'مثلاً: مكسرات,حليب')),
-          if (_error != null) Padding(padding: const EdgeInsets.only(top: 12), child: Text(_error!, style: const TextStyle(color: Colors.red))),
+          TextField(controller: _allergies, decoration: InputDecoration(
+              labelText: tr(context, 'auth.allergies'), hintText: tr(context, 'auth.allergies_hint'),
+              prefixIcon: const Icon(Icons.health_and_safety_outlined))),
+          if (_error != null)
+            Padding(padding: const EdgeInsets.only(top: 12), child: Text(_error!, style: const TextStyle(color: Brand.danger))),
           const SizedBox(height: 20),
-          FilledButton(onPressed: _loading ? null : _register, child: const Text('إنشاء الحساب')),
+          FilledButton(onPressed: _loading ? null : _register, child: Text(tr(context, 'auth.register'))),
         ],
       ),
     );

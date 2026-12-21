@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import '../l10n/l10n.dart';
 import '../services/api.dart';
+import '../theme.dart';
 import 'login_screen.dart';
 
 class ProfileScreen extends StatefulWidget {
@@ -28,7 +30,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       _name.text = u['name'] ?? '';
       _phone.text = u['phone'] ?? '';
       _allergies.text = u['allergies'] ?? '';
-      setState(() { _active = res['active_booking']; _loading = false; });
+      if (mounted) setState(() { _active = res['active_booking']; _loading = false; });
     } catch (_) {
       if (mounted) setState(() => _loading = false);
     }
@@ -37,9 +39,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Future<void> _save() async {
     try {
       await Api.put('/me', {'name': _name.text, 'phone': _phone.text, 'allergies': _allergies.text});
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('انحفظت التعديلات')));
-    } catch (e) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('$e')));
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr(context, 'profile.saved'))));
+    } on ApiException catch (e) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.firstError)));
+    } catch (_) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr(context, 'error.connection'))));
     }
   }
 
@@ -51,28 +55,52 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final current = Localizations.localeOf(context).languageCode;
     return Scaffold(
-      appBar: AppBar(title: const Text('حسابي'), actions: [IconButton(onPressed: _logout, icon: const Icon(Icons.logout))]),
+      appBar: AppBar(
+        title: Text(tr(context, 'profile.title')),
+        actions: [IconButton(tooltip: tr(context, 'auth.logout'), onPressed: _logout, icon: const Icon(Icons.logout))],
+      ),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : ListView(padding: const EdgeInsets.all(16), children: [
               if (_active != null)
                 Card(
-                  color: const Color(0xFFE3F4F1),
+                  color: Brand.deepBurgundy,
                   child: ListTile(
-                    leading: const Icon(Icons.hotel, color: Colors.teal),
-                    title: Text('إنت ساكن هلّق بالغرفة ${_active!['room']['number']}'),
-                    subtitle: Text('المغادرة: ${_active!['check_out']}'),
+                    leading: const Icon(Icons.hotel, color: Brand.beige),
+                    title: Text(tr(context, 'profile.staying', {'number': _active!['room']['number']}),
+                        style: const TextStyle(color: Brand.cream, fontWeight: FontWeight.w600)),
+                    subtitle: Text(tr(context, 'profile.checkout', {'date': ltr(_active!['check_out'])}), style: const TextStyle(color: Brand.sand)),
                   ),
                 ),
-              const SizedBox(height: 12),
-              TextField(controller: _name, decoration: const InputDecoration(labelText: 'الاسم')),
-              const SizedBox(height: 12),
-              TextField(controller: _phone, decoration: const InputDecoration(labelText: 'الموبايل')),
-              const SizedBox(height: 12),
-              TextField(controller: _allergies, decoration: const InputDecoration(labelText: 'الحساسيات الغذائية', hintText: 'مكسرات,حليب')),
               const SizedBox(height: 16),
-              FilledButton(onPressed: _save, child: const Text('حفظ')),
+              // ===== Language =====
+              Text(tr(context, 'common.language'), style: text.titleLarge),
+              const SizedBox(height: 8),
+              SegmentedButton<String>(
+                segments: [
+                  for (final code in kLanguages) ButtonSegment(value: code, label: Text(kLanguageNames[code]!)),
+                ],
+                selected: {current},
+                showSelectedIcon: false,
+                onSelectionChanged: (s) => AppLanguage.instance.set(s.first),
+              ),
+              const SizedBox(height: 24),
+              Text(tr(context, 'profile.details'), style: text.titleLarge),
+              const SizedBox(height: 8),
+              TextField(controller: _name, decoration: InputDecoration(labelText: tr(context, 'profile.name'))),
+              const SizedBox(height: 12),
+              TextField(controller: _phone, keyboardType: TextInputType.phone, textDirection: TextDirection.ltr,
+                  decoration: InputDecoration(labelText: tr(context, 'auth.phone'))),
+              const SizedBox(height: 12),
+              TextField(controller: _allergies, decoration: InputDecoration(
+                  labelText: tr(context, 'auth.allergies'), hintText: tr(context, 'auth.allergies_hint'))),
+              const SizedBox(height: 16),
+              FilledButton(onPressed: _save, child: Text(tr(context, 'common.save'))),
+              const SizedBox(height: 8),
+              OutlinedButton.icon(onPressed: _logout, icon: const Icon(Icons.logout), label: Text(tr(context, 'auth.logout'))),
             ]),
     );
   }

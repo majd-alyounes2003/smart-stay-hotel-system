@@ -38,7 +38,7 @@ return [
         'subject' => 'الموضوع', 'message' => 'الرسالة', 'check_in' => 'تاريخ الوصول', 'check_out' => 'تاريخ المغادرة',
         'guests' => 'عدد الضيوف', 'room_type_id' => 'نوع الغرفة', 'date' => 'التاريخ', 'time' => 'الوقت',
         'party_size' => 'عدد الأشخاص', 'notes' => 'الملاحظات', 'table_number' => 'رقم الطاولة', 'type' => 'نوع الطلب',
-        'allergies' => 'الحساسية', 'price' => 'السعر', 'image_url' => 'رابط الصورة', 'quantities' => 'الكميات',
+        'allergies' => 'الحساسية', 'price' => 'السعر', 'image_url' => 'رابط الصورة', 'quantities' => 'الكميات', 'items' => 'أطباق الطلب', 'items.*.quantity' => 'الكمية',
         'menu_category_id' => 'الصنف', 'status' => 'الحالة', 'description' => 'الوصف',
     ],
     'values' => ['type' => ['table' => 'طاولة في المطعم', 'room_service' => 'خدمة الغرف']],
