@@ -45,6 +45,6 @@ class BookingController extends Controller
     {
         abort_unless($booking->user_id === $request->user()->id, 403);
         $this->service->cancel($booking);
-        return response()->json(['message' => 'انلغى الحجز.']);
+        return response()->json(['message' => __('msg.booking_cancelled')]);
     }
 }

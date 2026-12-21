@@ -17,9 +17,9 @@ class RoleMiddleware
 
         if (! $user || ! in_array($user->role, $roles)) {
             if ($request->expectsJson()) {
-                return response()->json(['message' => 'ما عندك صلاحية.'], 403);
+                return response()->json(['message' => __('msg.forbidden')], 403);
             }
-            abort(403, 'ما عندك صلاحية لهالصفحة.');
+            abort(403, __('msg.forbidden'));
         }
 
         return $next($request);

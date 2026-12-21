@@ -26,12 +26,14 @@ class KitchenController extends Controller
                 'id'           => $o->id,
                 'status'       => $o->status,
                 'type_label'   => $o->type_label,
-                'location'     => $o->type === 'table' ? "طاولة {$o->table_number}" : 'غرفة ' . ($o->booking?->room?->number ?? '-'),
+                'type'         => $o->type,
+                'table'        => $o->table_number,
+                'room'         => $o->booking?->room?->number,
                 'guest'        => $o->user?->name,
                 'notes'        => $o->notes,
                 'minutes'      => (int) $o->created_at->diffInMinutes(now()),
                 'items'        => $o->items->map(fn ($i) => [
-                    'name' => $i->menuItem->name, 'qty' => $i->quantity, 'notes' => $i->notes,
+                    'name' => $i->menuItem->trMap('name'), 'qty' => $i->quantity, 'notes' => $i->notes,
                 ]),
             ]);
 

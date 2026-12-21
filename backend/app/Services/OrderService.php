@@ -25,23 +25,27 @@ class OrderService
         foreach ($items as $row) {
             $menuItem = $menuItems[$row['menu_item_id']] ?? null;
             if (! $menuItem || ! $menuItem->is_available) {
-                throw ValidationException::withMessages(['items' => 'في طبق مو متوفر حالياً.']);
+                throw ValidationException::withMessages(['items' => __('msg.dish_unavailable')]);
             }
         }
 
         // 2) تحذير الحساسية: إذا الطبق فيه مادة النزيل عندو حساسية منها
-        $userAllergies = $user->allergyList();
+        // (المقارنة بمفاتيح موحّدة، فبتشتغل حتى لو الحساسية مكتوبة بلغة تانية)
+        $userAllergies = $user->allergyKeys();
         if (! empty($userAllergies) && empty($data['confirm_allergy'])) {
             $warnings = [];
             foreach ($menuItems as $menuItem) {
-                $common = array_intersect($userAllergies, $menuItem->allergenList());
+                $common = array_intersect($userAllergies, array_map('allergen_key', $menuItem->allergenList()));
                 if ($common) {
-                    $warnings[] = "{$menuItem->name} فيه: " . implode('، ', $common);
+                    $warnings[] = __('msg.allergy_item', [
+                        'dish'      => $menuItem->tr('name'),
+                        'allergens' => implode(' · ', array_map('allergen_label', $common)),
+                    ]);
                 }
             }
             if ($warnings) {
                 throw ValidationException::withMessages([
-                    'allergy' => 'انتبه! عندك حساسية: ' . implode(' | ', $warnings),
+                    'allergy' => __('msg.allergy_warning', ['details' => implode(' | ', $warnings)]),
                 ]);
             }
         }
@@ -52,7 +56,7 @@ class OrderService
             $booking = $user->activeBooking();
             if (! $booking) {
                 throw ValidationException::withMessages([
-                    'charge_to_room' => 'ما عندك إقامة حالية، فما فيك تضيف الطلب على فاتورة الغرفة.',
+                    'charge_to_room' => __('msg.no_active_stay'),
                 ]);
             }
         }
@@ -60,7 +64,7 @@ class OrderService
         if ($data['type'] === 'room_service' && ! $booking) {
             $booking = $user->activeBooking();
             if (! $booking) {
-                throw ValidationException::withMessages(['type' => 'الروم سيرفس بس للنزلاء المقيمين حالياً.']);
+                throw ValidationException::withMessages(['type' => __('msg.room_service_guests_only')]);
             }
         }
 
@@ -90,10 +94,13 @@ class OrderService
 
             // 4) "أضف إلى فاتورة الغرفة": هون بينربط المطعم بالفندق
             if ($order->charge_to_room) {
+                $params = ['id' => $order->id];
+                $key = $order->type === 'room_service' ? 'folio.room_service' : 'folio.restaurant';
                 $booking->folioItems()->create([
-                    'description' => "طلب مطعم #{$order->id} ({$order->type_label})",
+                    'description' => __($key, $params, 'ar'),
                     'amount'      => $total,
                     'source'      => 'restaurant',
+                    'meta'        => ['key' => $key, 'params' => $params, 'order_id' => $order->id],
                 ]);
             }
 
@@ -108,7 +115,8 @@ class OrderService
             // إذا انلغى الطلب منشيلو من فاتورة الغرفة
             $order->booking->folioItems()
                 ->where('source', 'restaurant')
-                ->where('description', 'like', "طلب مطعم #{$order->id} %")
+                ->where(fn ($q) => $q->where('meta->order_id', $order->id)
+                    ->orWhere('description', 'like', "طلب مطعم #{$order->id} %"))
                 ->delete();
         }
         $order->update(['status' => $status]);

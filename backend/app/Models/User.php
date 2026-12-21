@@ -50,4 +50,10 @@ class User extends Authenticatable
     {
         return array_values(array_filter(array_map('trim', explode(',', (string) $this->allergies))));
     }
+
+    /** Allergies as canonical keys (works whatever language the guest typed them in). */
+    public function allergyKeys(): array
+    {
+        return array_values(array_unique(array_map('allergen_key', $this->allergyList())));
+    }
 }
