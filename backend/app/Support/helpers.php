@@ -216,3 +216,16 @@ if (! function_exists('allergen_map')) {
         return $map;
     }
 }
+
+if (! function_exists('confirm_attrs')) {
+    /** Attributes for <form> elements that ask for confirmation in the current language. */
+    function confirm_attrs(string $key, array $params = []): HtmlString
+    {
+        $html = 'data-confirm="' . e($key) . '" data-confirm-text="' . e(__($key, i18n_params($params))) . '"';
+        if ($params) {
+            $html .= " data-confirm-params='" . e(json_encode($params, JSON_UNESCAPED_UNICODE)) . "'";
+        }
+
+        return new HtmlString($html);
+    }
+}

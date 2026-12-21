@@ -24,7 +24,7 @@ class BookingController extends Controller
             'room_type_id' => ['required', 'exists:room_types,id'],
             'check_in'     => ['required', 'date', 'after_or_equal:today'],
             'check_out'    => ['required', 'date', 'after:check_in'],
-            'guests'       => ['required', 'integer', 'min:1'],
+            'guests'       => ['required', 'integer', 'min:1', 'max:10'],
         ]);
 
         $booking = $this->service->create(

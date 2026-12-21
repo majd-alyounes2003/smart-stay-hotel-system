@@ -22,9 +22,9 @@ return [
 
     // Google Fonts families loaded per language (headings + body text).
     'fonts' => [
-        'ar' => 'family=Amiri:wght@400;700&family=Tajawal:wght@300;400;500;700',
+        'ar' => 'family=Amiri:wght@400;700&family=Tajawal:wght@300;400;500;700&family=Cormorant+Garamond:wght@600',
         'en' => 'family=Cormorant+Garamond:wght@500;600;700&family=Jost:wght@300;400;500;600',
-        'fa' => 'family=Vazirmatn:wght@300;400;500;600;700',
+        'fa' => 'family=Vazirmatn:wght@300;400;500;600;700&family=Cormorant+Garamond:wght@600',
     ],
 
     // ===== Contact details (set the real values in .env) =====

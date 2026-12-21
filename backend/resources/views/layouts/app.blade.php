@@ -52,15 +52,16 @@
     <link rel="stylesheet" href="{{ asset('css/theme.css') }}?v={{ @filemtime(public_path('css/theme.css')) }}">
     @stack('styles')
 
-    <script>
-        window.SS_CONFIG = @json([
+    @php
+        $ssConfig = [
             'locale'  => $locale,
             'locales' => collect(locales())->map(fn ($l) => ['dir' => $l['dir']]),
             'fonts'   => collect(config('hotel.fonts'))->map(fn ($f) => "https://fonts.googleapis.com/css2?{$f}&display=swap"),
             'dict'    => url('/i18n') . '/{locale}.json?v=' . \App\Http\Controllers\LocaleController::version(),
             'css'     => ['ltr' => asset('vendor/bootstrap/bootstrap.min.css'), 'rtl' => asset('vendor/bootstrap/bootstrap.rtl.min.css')],
-        ]);
-    </script>
+        ];
+    @endphp
+    <script>window.SS_CONFIG = @json($ssConfig);</script>
     @stack('head')
 </head>
 <body class="page-{{ str_replace('.', '-', Route::currentRouteName() ?? 'default') }} header-{{ $headerMode }}">
