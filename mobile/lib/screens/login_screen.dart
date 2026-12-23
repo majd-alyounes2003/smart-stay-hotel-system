@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../l10n/l10n.dart';
 import '../services/api.dart';
 import '../theme.dart';
+import '../config.dart';
+import 'server_dialog.dart';
 import 'home_screen.dart';
 import 'register_screen.dart';
 
@@ -43,7 +45,15 @@ class _LoginScreenState extends State<LoginScreen> {
       backgroundColor: Brand.deepBurgundy,
       body: SafeArea(
         child: Column(children: [
-          const Align(alignment: AlignmentDirectional.centerEnd, child: LanguageButton(color: Brand.cream)),
+          Row(children: [
+            IconButton(
+              tooltip: tr(context, 'server.title'),
+              icon: const Icon(Icons.dns_outlined, color: Brand.cream),
+              onPressed: () async { await showServerDialog(context); if (mounted) setState(() {}); },
+            ),
+            const Spacer(),
+            const LanguageButton(color: Brand.cream),
+          ]),
           Expanded(
             child: Center(
               child: SingleChildScrollView(
@@ -102,6 +112,12 @@ class _LoginScreenState extends State<LoginScreen> {
                           TextButton(
                             onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const RegisterScreen())),
                             child: Text(tr(context, 'auth.no_account')),
+                          ),
+                          TextButton.icon(
+                            onPressed: () async { await showServerDialog(context); if (mounted) setState(() {}); },
+                            icon: const Icon(Icons.dns_outlined, size: 16, color: Brand.muted),
+                            label: Text(tr(context, 'server.current', {'address': ltr(Config.display)}),
+                                style: const TextStyle(color: Brand.muted, fontSize: 12)),
                           ),
                         ]),
                       ),

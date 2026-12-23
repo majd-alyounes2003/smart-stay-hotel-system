@@ -17,9 +17,9 @@ const Map<String, List<String>> kStrings = {
   'common.guests_n': ['عدد الضيوف: {n}', 'Guests: {n}', 'تعداد مهمان: {n}'],
   'common.per_night': ['لليلة', 'per night', 'هر شب'],
   'error.connection': [
-    'تعذّر الاتصال بالخادم. تحقّق من اتصالك بالإنترنت وحاول مجددًا.',
-    'We could not reach the server. Check your connection and try again.',
-    'اتصال به سرور برقرار نشد. اتصال اینترنت خود را بررسی کنید و دوباره تلاش کنید.',
+    'تعذّر الاتصال بالخادم. تحقّق من الشبكة ومن عنوان الخادم ثم حاول مجددًا.',
+    'We could not reach the server. Check the network and the server address, then try again.',
+    'اتصال به سرور برقرار نشد. شبکه و نشانی سرور را بررسی کنید و دوباره تلاش کنید.',
   ],
   'error.generic': ['حدث خطأ ({code}). حاول مجددًا.', 'Something went wrong ({code}). Please try again.', 'خطایی رخ داد ({code}). لطفاً دوباره تلاش کنید.'],
 
@@ -113,4 +113,23 @@ const Map<String, List<String>> kStrings = {
   'profile.name': ['الاسم', 'Name', 'نام'],
   'profile.saved': ['تم حفظ التغييرات.', 'Your changes were saved.', 'تغییرات ذخیره شد.'],
   'profile.details': ['بياناتي', 'My details', 'اطلاعات من'],
+  // ===== Server address =====
+  'server.title': ['عنوان الخادم', 'Server address', 'نشانی سرور'],
+  'server.current': ['الخادم: {address}', 'Server: {address}', 'سرور: {address}'],
+  'server.label': ['عنوان IP للكمبيوتر', 'Computer IP address', 'نشانی IP کامپیوتر'],
+  'server.help': [
+    'اكتب عنوان الكمبيوتر الذي يعمل عليه الموقع، كما يظهر في ipconfig. يجب أن يكون الهاتف والكمبيوتر على الشبكة نفسها.',
+    'Enter the address of the computer running the website, as shown by ipconfig. The phone and the computer must be on the same network.',
+    'نشانی کامپیوتری را که وب‌سایت روی آن اجرا می‌شود وارد کنید (همان‌طور که در ipconfig نمایش داده می‌شود). گوشی و کامپیوتر باید در یک شبکه باشند.',
+  ],
+  'server.test': ['فحص الاتصال', 'Test connection', 'بررسی اتصال'],
+  'server.testing': ['جارٍ الفحص…', 'Checking…', 'در حال بررسی…'],
+  'server.ok': ['تم الاتصال بالخادم بنجاح.', 'Connected to the server.', 'اتصال به سرور برقرار شد.'],
+  'server.fail': [
+    'تعذّر الوصول إلى هذا العنوان. تأكد من تشغيل الموقع بالأمر php artisan serve --host=0.0.0.0 ومن أن جدار الحماية يسمح بالمنفذ 8000.',
+    'Could not reach this address. Make sure the site runs with php artisan serve --host=0.0.0.0 and the firewall allows port 8000.',
+    'به این نشانی دسترسی نداریم. مطمئن شوید سایت با دستور php artisan serve --host=0.0.0.0 اجرا شده و فایروال پورت 8000 را مجاز می‌داند.',
+  ],
+  'server.invalid': ['العنوان غير صحيح. مثال: 192.168.43.79', 'That address is not valid. Example: 192.168.43.79', 'نشانی معتبر نیست. نمونه: 192.168.43.79'],
+  'server.saved': ['تم حفظ عنوان الخادم.', 'Server address saved.', 'نشانی سرور ذخیره شد.'],
 };

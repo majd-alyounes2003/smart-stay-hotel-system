@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'config.dart';
 import 'l10n/l10n.dart';
 import 'services/api.dart';
 import 'screens/login_screen.dart';
@@ -9,6 +10,7 @@ import 'theme.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await AppLanguage.instance.load();
+  await Config.load(); // server address saved in the app, if any
   await Api.loadToken(); // a signed-in guest goes straight to the app
   runApp(const SmartStayApp());
 }

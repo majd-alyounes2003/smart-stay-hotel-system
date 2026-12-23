@@ -72,14 +72,29 @@ class Api {
     );
   }
 
+  // Give up after a while instead of waiting forever on an unreachable server.
+  static const _timeout = Duration(seconds: 15);
+
   static Future<dynamic> get(String path, [Map<String, String>? query]) async =>
-      _handle(await http.get(_uri(path, query), headers: _headers));
+      _handle(await http.get(_uri(path, query), headers: _headers).timeout(_timeout));
 
   static Future<dynamic> post(String path, [Map<String, dynamic>? data]) async =>
-      _handle(await http.post(_uri(path), headers: _headers, body: jsonEncode(data ?? {})));
+      _handle(await http.post(_uri(path), headers: _headers, body: jsonEncode(data ?? {})).timeout(_timeout));
 
   static Future<dynamic> put(String path, Map<String, dynamic> data) async =>
-      _handle(await http.put(_uri(path), headers: _headers, body: jsonEncode(data)));
+      _handle(await http.put(_uri(path), headers: _headers, body: jsonEncode(data)).timeout(_timeout));
+
+  /// True when [baseUrl] answers like our API (used by the server address dialog).
+  static Future<bool> ping(String baseUrl) async {
+    try {
+      final res = await http
+          .get(Uri.parse('$baseUrl/room-types'), headers: {'Accept': 'application/json'})
+          .timeout(const Duration(seconds: 6));
+      return res.statusCode == 200;
+    } catch (_) {
+      return false;
+    }
+  }
 
   // ===== Authentication =====
   static Future<void> login(String email, String password) async {
