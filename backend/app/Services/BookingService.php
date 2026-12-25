@@ -62,7 +62,7 @@ class BookingService
         $type = RoomType::findOrFail($roomTypeId);
 
         if ($guests > $type->capacity) {
-            throw ValidationException::withMessages(['guests' => 'عدد الأشخاص أكبر من سعة هالغرفة.']);
+            throw ValidationException::withMessages(['guests' => __('msg.guests_exceed_capacity', ['capacity' => $type->capacity])]);
         }
 
         return DB::transaction(function () use ($user, $type, $checkIn, $checkOut, $guests) {
@@ -72,7 +72,7 @@ class BookingService
                 ->first();
 
             if (! $room) {
-                throw ValidationException::withMessages(['room_type_id' => 'للأسف ما في غرف فاضية من هالنوع بهالتواريخ.']);
+                throw ValidationException::withMessages(['room_type_id' => __('msg.no_rooms_for_dates')]);
             }
 
             $nights = (int) Carbon::parse($checkIn)->diffInDays(Carbon::parse($checkOut));
@@ -89,11 +89,13 @@ class BookingService
                 'total_room' => $total,
             ]);
 
-            // أول بند بالفاتورة: تكلفة الإقامة
+            // أول بند بالفاتورة: تكلفة الإقامة (مع مفتاح ترجمة مشان يبين بكل اللغات)
+            $params = ['nights' => $nights, 'room' => $room->number, 'type' => $type->trMap('name')];
             $booking->folioItems()->create([
-                'description' => "إقامة {$nights} ليالي - غرفة {$room->number} ({$type->name})",
+                'description' => __('folio.stay', i18n_params($params, 'ar'), 'ar'),
                 'amount'      => $total,
                 'source'      => 'room',
+                'meta'        => ['key' => 'folio.stay', 'params' => $params],
             ]);
 
             return $booking->load('room.roomType');
@@ -103,7 +105,7 @@ class BookingService
     public function cancel(Booking $booking): void
     {
         if ($booking->status !== 'confirmed') {
-            throw ValidationException::withMessages(['booking' => 'ما فيك تلغي حجز بعد الوصول.']);
+            throw ValidationException::withMessages(['booking' => __('msg.cannot_cancel_after_arrival')]);
         }
         $booking->folioItems()->delete();
         $booking->update(['status' => 'cancelled']);
@@ -112,7 +114,7 @@ class BookingService
     public function checkIn(Booking $booking): void
     {
         if ($booking->status !== 'confirmed') {
-            throw ValidationException::withMessages(['booking' => 'هالحجز مو بحالة "مؤكد".']);
+            throw ValidationException::withMessages(['booking' => __('msg.booking_not_confirmed')]);
         }
         DB::transaction(function () use ($booking) {
             $booking->update(['status' => 'checked_in']);
@@ -124,7 +126,7 @@ class BookingService
     public function checkOut(Booking $booking): void
     {
         if ($booking->status !== 'checked_in') {
-            throw ValidationException::withMessages(['booking' => 'النزيل لسا ما عمل Check-in.']);
+            throw ValidationException::withMessages(['booking' => __('msg.guest_not_checked_in')]);
         }
         DB::transaction(function () use ($booking) {
             $booking->update(['status' => 'checked_out', 'paid' => true]);

@@ -1,41 +1,53 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'config.dart';
+import 'l10n/l10n.dart';
+import 'l10n/web_dict.dart';
 import 'services/api.dart';
-import 'screens/login_screen.dart';
-import 'screens/home_screen.dart';
+import 'services/hotel.dart';
+import 'screens/shell_screen.dart';
+import 'theme.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Api.loadToken(); // إذا المستخدم مسجّل من قبل، منكمّل بدون ما يسجّل مرة تانية
+  await AppLanguage.instance.load();
+  await Config.load(); // server address saved in the app, if any
+  await Api.loadToken(); // a signed-in guest stays signed in
   runApp(const SmartStayApp());
+
+  // Texts and hotel details come from the website, in the chosen language.
+  refreshServerData(AppLanguage.instance.value);
+  AppLanguage.instance.addListener(() => refreshServerData(AppLanguage.instance.value));
 }
 
 class SmartStayApp extends StatelessWidget {
   const SmartStayApp({super.key});
 
-  static const brand = Color(0xFF0F4C5C);
-  static const accent = Color(0xFFE36414);
-
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Smart Stay',
-      debugShowCheckedModeBanner: false,
-      // العربي + اتجاه من اليمين لليسار
-      locale: const Locale('ar'),
-      supportedLocales: const [Locale('ar'), Locale('en')],
-      localizationsDelegates: const [
-        GlobalMaterialLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-      ],
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: brand, primary: brand, secondary: accent),
-        useMaterial3: true,
-        inputDecorationTheme: const InputDecorationTheme(border: OutlineInputBorder()),
-        appBarTheme: const AppBarTheme(backgroundColor: brand, foregroundColor: Colors.white),
-      ),
-      home: Api.isLoggedIn ? const HomeScreen() : const LoginScreen(),
+    // Changing the language rebuilds the app in place: screens keep their
+    // state, texts switch, and Arabic/Persian flip to right-to-left.
+    return ListenableBuilder(
+      listenable: AppLanguage.instance,
+      builder: (context, _) {
+        final lang = AppLanguage.instance.value;
+        return MaterialApp(
+          title: 'Smart Stay',
+          debugShowCheckedModeBanner: false,
+          locale: Locale(lang),
+          supportedLocales: [for (final code in kLanguages) Locale(code)],
+          localizationsDelegates: const [
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          theme: buildTheme(lang),
+          // Website texts (shared dictionary) refresh every screen when they arrive.
+          builder: (context, child) => WebDictScope(child: child!),
+          // Visitors can browse like on the website; signing in is asked for when needed.
+          home: const ShellScreen(),
+        );
+      },
     );
   }
 }

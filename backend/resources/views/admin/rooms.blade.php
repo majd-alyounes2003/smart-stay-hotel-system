@@ -1,28 +1,32 @@
 @extends('layouts.app')
-@section('title', 'الغرف')
+@section('title', 'meta.admin_rooms.title')
+@section('header', 'solid')
+@section('noindex', '1')
+
 @section('content')
-<h4 class="mb-3">حالة الغرف (التنظيف والصيانة)</h4>
-@php $colors = ['available' => 'success', 'occupied' => 'primary', 'dirty' => 'warning', 'maintenance' => 'danger']; @endphp
-<div class="row g-3">
-    @foreach($rooms as $room)
-        <div class="col-6 col-md-3">
-            <div class="card p-3 border-top border-4 border-{{ $colors[$room->status] }}">
-                <div class="d-flex justify-content-between">
-                    <b class="fs-5">{{ $room->number }}</b>
-                    <span class="badge bg-{{ $colors[$room->status] }}">{{ $room->statusLabel() }}</span>
+<div class="container-xxl py-5">
+    <div class="page-head"><div>{{ t('admin.rooms.title', [], 'h1') }}{{ t('admin.rooms.text', [], 'p') }}</div></div>
+    <div class="row g-3">
+        @foreach($rooms as $room)
+            <div class="col-6 col-md-4 col-lg-3">
+                <div class="room-tile st-{{ $room->status }}">
+                    <div class="d-flex justify-content-between align-items-start mb-1">
+                        <span class="num">{{ $room->number }}</span>
+                        @include('partials.status-badge', ['status' => $room->status, 'map' => \App\Models\Room::STATUSES])
+                    </div>
+                    <div class="small text-muted mb-3">{{ tm($room->roomType, 'name') }} · {{ t('common.floor_n', ['floor' => $room->floor]) }}</div>
+                    <form method="POST" action="{{ route('admin.rooms.status', $room) }}" class="d-flex gap-1">
+                        @csrf
+                        <select name="status" class="form-select form-select-sm" {{ ta('aria-label', 'common.status') }}>
+                            @foreach(\App\Models\Room::STATUSES as $key => $label)
+                                <option value="{{ $key }}" @selected($room->status === $key) data-i18n="{{ $label }}">{{ __($label) }}</option>
+                            @endforeach
+                        </select>
+                        <button class="btn btn-sm btn-outline-wine" {{ ta('aria-label', 'common.save') }}><i class="bi bi-check2"></i></button>
+                    </form>
                 </div>
-                <div class="small text-muted mb-2">{{ $room->roomType->name }} · الطابق {{ $room->floor }}</div>
-                <form method="POST" action="{{ route('admin.rooms.status', $room) }}" class="d-flex gap-1">
-                    @csrf
-                    <select name="status" class="form-select form-select-sm">
-                        @foreach(\App\Models\Room::STATUSES as $key => $label)
-                            <option value="{{ $key }}" @selected($room->status === $key)>{{ $label }}</option>
-                        @endforeach
-                    </select>
-                    <button class="btn btn-sm btn-outline-primary">حفظ</button>
-                </form>
             </div>
-        </div>
-    @endforeach
+        @endforeach
+    </div>
 </div>
 @endsection

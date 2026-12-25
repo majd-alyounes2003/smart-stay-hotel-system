@@ -15,17 +15,18 @@ class Order extends Model
 
     protected $appends = ['status_label', 'type_label'];
 
+    // status / type => translation key (lang/*.json)
     public const STATUSES = [
-        'new'       => 'جديد',
-        'preparing' => 'عم يتحضّر',
-        'ready'     => 'جاهز',
-        'delivered' => 'انسلّم',
-        'cancelled' => 'ملغى',
+        'new'       => 'order_status.new',
+        'preparing' => 'order_status.preparing',
+        'ready'     => 'order_status.ready',
+        'delivered' => 'order_status.delivered',
+        'cancelled' => 'order_status.cancelled',
     ];
 
     public const TYPES = [
-        'room_service' => 'روم سيرفس',
-        'table'        => 'طاولة بالمطعم',
+        'room_service' => 'order_type.room_service',
+        'table'        => 'order_type.table',
     ];
 
     public function user()
@@ -45,11 +46,11 @@ class Order extends Model
 
     public function getStatusLabelAttribute(): string
     {
-        return self::STATUSES[$this->status] ?? $this->status;
+        return isset(self::STATUSES[$this->status]) ? __(self::STATUSES[$this->status]) : $this->status;
     }
 
     public function getTypeLabelAttribute(): string
     {
-        return self::TYPES[$this->type] ?? $this->type;
+        return isset(self::TYPES[$this->type]) ? __(self::TYPES[$this->type]) : $this->type;
     }
 }

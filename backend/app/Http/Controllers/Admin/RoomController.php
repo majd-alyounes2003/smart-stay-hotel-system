@@ -19,6 +19,13 @@ class RoomController extends Controller
     {
         $data = $request->validate(['status' => ['required', 'in:' . implode(',', array_keys(Room::STATUSES))]]);
         $room->update($data);
-        return back()->with('success', "الغرفة {$room->number} صارت: {$room->statusLabel()}");
+        return back()->with('success', ['msg.room_status_updated', ['room' => $room->number, 'status' => $this->statusMap($room->status)]]);
+    }
+
+    /** Status label in every language, so the confirmation message can switch language too. */
+    private function statusMap(string $status): array
+    {
+        return collect(array_keys(config('hotel.locales')))
+            ->mapWithKeys(fn ($l) => [$l => __(Room::STATUSES[$status], [], $l)])->all();
     }
 }
