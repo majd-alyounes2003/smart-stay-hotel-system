@@ -5,11 +5,12 @@ import '../services/api.dart';
 import '../theme.dart';
 import '../config.dart';
 import 'server_dialog.dart';
-import 'home_screen.dart';
 import 'register_screen.dart';
 
+/// Sign-in screen. It opens over the app and closes itself once the guest is signed in.
 class LoginScreen extends StatefulWidget {
-  const LoginScreen({super.key});
+  const LoginScreen({super.key, this.popOnSuccess = true});
+  final bool popOnSuccess;
   @override
   State<LoginScreen> createState() => _LoginScreenState();
 }
@@ -28,7 +29,7 @@ class _LoginScreenState extends State<LoginScreen> {
     try {
       await Api.login(_email.text.trim(), _password.text);
       if (!mounted) return;
-      Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => const HomeScreen()));
+      if (widget.popOnSuccess && Navigator.canPop(context)) Navigator.pop(context);
     } on ApiException catch (e) {
       setState(() => _error = e.firstError);
     } catch (_) {
@@ -46,6 +47,7 @@ class _LoginScreenState extends State<LoginScreen> {
       body: SafeArea(
         child: Column(children: [
           Row(children: [
+            if (Navigator.canPop(context)) const BackButton(color: Brand.cream),
             IconButton(
               tooltip: tr(context, 'server.title'),
               icon: const Icon(Icons.dns_outlined, color: Brand.cream),

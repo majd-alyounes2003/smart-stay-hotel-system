@@ -34,6 +34,11 @@ class User extends Authenticatable
         return $this->hasMany(Order::class);
     }
 
+    public function tableReservations()
+    {
+        return $this->hasMany(TableReservation::class);
+    }
+
     public function isStaff(): bool
     {
         return in_array($this->role, ['admin', 'receptionist', 'chef']);

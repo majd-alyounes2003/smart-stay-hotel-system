@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../config.dart';
 import '../l10n/l10n.dart';
 import '../services/api.dart';
+import '../services/hotel.dart';
 import '../theme.dart';
 
 /// Lets the guest set the computer's address when it changes (e.g. a new Wi-Fi or hotspot).
@@ -27,6 +28,7 @@ Future<void> showServerDialog(BuildContext context) async {
           setState(() { busy = false; ok = reachable; message = tr(ctx, reachable ? 'server.ok' : 'server.fail'); });
           if (thenSave) {
             await Config.save(ctrl.text);
+            refreshServerData(AppLanguage.instance.value); // texts and hotel details from the new server
             if (!ctx.mounted) return;
             Navigator.pop(ctx);
             ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr(context, 'server.saved'))));

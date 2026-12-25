@@ -2,20 +2,48 @@ import 'package:flutter/material.dart';
 import '../l10n/l10n.dart';
 import '../services/api.dart';
 import '../theme.dart';
+import '../l10n/web_dict.dart';
+import '../widgets/common.dart';
+import 'reserve_table_screen.dart';
 
-/// Restaurant menu, basket and sending the order to the kitchen.
-class MenuScreen extends StatefulWidget {
+/// Restaurant tab: the menu (with ordering) and table reservation, as on the website.
+class MenuScreen extends StatelessWidget {
   const MenuScreen({super.key});
+
   @override
-  State<MenuScreen> createState() => _MenuScreenState();
+  Widget build(BuildContext context) => DefaultTabController(
+        length: 2,
+        child: Scaffold(
+          appBar: AppBar(
+            title: Text(wt(context, 'restaurant.title')),
+            actions: const [LanguageButton()],
+            bottom: TabBar(tabs: [
+              Tab(icon: const Icon(Icons.restaurant_menu), text: wt(context, 'restaurant.menu.title')),
+              Tab(icon: const Icon(Icons.table_restaurant_outlined), text: wt(context, 'nav.reserve_table')),
+            ]),
+          ),
+          body: const TabBarView(children: [MenuList(), ReserveTableForm()]),
+        ),
+      );
 }
 
-class _MenuScreenState extends State<MenuScreen> with ReloadOnLanguageChange {
+/// Restaurant menu, basket and sending the order to the kitchen.
+class MenuList extends StatefulWidget {
+  const MenuList({super.key});
+  @override
+  State<MenuList> createState() => _MenuListState();
+}
+
+class _MenuListState extends State<MenuList> with AutomaticKeepAliveClientMixin, ReloadOnLanguageChange {
   List<dynamic> _categories = [];
   final Map<int, int> _cart = {}; // menu_item_id → quantity
   final Map<int, Map<String, dynamic>> _items = {}; // quick access to dish details
   bool _loading = true;
   String? _error;
+  int? _category; // null = all categories
+
+  @override
+  bool get wantKeepAlive => true;
 
   @override
   void initState() {
@@ -57,6 +85,8 @@ class _MenuScreenState extends State<MenuScreen> with ReloadOnLanguageChange {
 
   /// Basket sheet: order type and charging to the room.
   Future<void> _openCart() async {
+    // Ordering needs an account; browsing the menu does not.
+    if (!await ensureSignedIn(context) || !mounted) return;
     // Room service is only for guests staying with us right now.
     Map<String, dynamic>? active;
     try {
@@ -175,9 +205,11 @@ class _MenuScreenState extends State<MenuScreen> with ReloadOnLanguageChange {
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
     final text = Theme.of(context).textTheme;
+    final shown = _category == null ? _categories : _categories.where((c) => c['id'] == _category).toList();
+    final featured = [for (final c in _categories) for (final i in c['items']) if (i['is_featured'] == true) Map<String, dynamic>.from(i)];
     return Scaffold(
-      appBar: AppBar(title: Text(tr(context, 'menu.title')), actions: const [LanguageButton()]),
       floatingActionButton: _count == 0
           ? null
           : FloatingActionButton.extended(
@@ -189,24 +221,43 @@ class _MenuScreenState extends State<MenuScreen> with ReloadOnLanguageChange {
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : _error != null
-              ? Center(
-                  child: Padding(
-                    padding: const EdgeInsets.all(24),
-                    child: Column(mainAxisSize: MainAxisSize.min, children: [
-                      Text(_error!, textAlign: TextAlign.center),
-                      const SizedBox(height: 12),
-                      OutlinedButton(onPressed: () { setState(() => _loading = true); _load(); }, child: Text(tr(context, 'common.retry'))),
-                    ]),
-                  ),
-                )
+              ? ErrorRetry(message: _error, onRetry: () { setState(() => _loading = true); _load(); })
               : _categories.isEmpty
-                  ? Center(child: Text(tr(context, 'menu.empty')))
+                  ? Center(child: Text(wt(context, 'restaurant.menu.empty')))
                   : RefreshIndicator(
                       onRefresh: _load,
                       child: ListView(
                         padding: const EdgeInsets.only(bottom: 96),
                         children: [
-                          for (final cat in _categories) ...[
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(16, 18, 16, 4),
+                            child: SectionHeading(
+                              eyebrow: wt(context, 'restaurant.menu.eyebrow'),
+                              title: tr(context, 'menu.order_title'),
+                              text: '${wt(context, 'restaurant.menu.text')} ${tr(context, 'menu.order_hint')}',
+                            ),
+                          ),
+                          // Category filter, like the website's menu tabs.
+                          SizedBox(
+                            height: 52,
+                            child: ListView(
+                              scrollDirection: Axis.horizontal,
+                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                              children: [
+                                _chip(wt(context, 'gallery.cat.all'), _category == null, () => setState(() => _category = null)),
+                                for (final c in _categories)
+                                  _chip(trField(context, c, 'name'), _category == c['id'], () => setState(() => _category = c['id'])),
+                              ],
+                            ),
+                          ),
+                          if (_category == null && featured.isNotEmpty) ...[
+                            Padding(
+                              padding: const EdgeInsets.fromLTRB(16, 12, 16, 6),
+                              child: Eyebrow(wt(context, 'restaurant.featured.title')),
+                            ),
+                            for (final item in featured) _dish(context, item),
+                          ],
+                          for (final cat in shown) ...[
                             Padding(
                               padding: const EdgeInsets.fromLTRB(16, 20, 16, 6),
                               child: Row(children: [
@@ -217,11 +268,20 @@ class _MenuScreenState extends State<MenuScreen> with ReloadOnLanguageChange {
                             ),
                             for (final item in cat['items']) _dish(context, item),
                           ],
+                          Padding(
+                            padding: const EdgeInsets.all(16),
+                            child: Text(wt(context, 'restaurant.menu.note'), style: text.bodySmall?.copyWith(color: Brand.muted)),
+                          ),
                         ],
                       ),
                     ),
     );
   }
+
+  Widget _chip(String label, bool selected, VoidCallback onTap) => Padding(
+        padding: const EdgeInsetsDirectional.only(end: 8),
+        child: ChoiceChip(label: Text(label), selected: selected, onSelected: (_) => onTap()),
+      );
 
   Widget _dish(BuildContext context, Map<String, dynamic> item) {
     final text = Theme.of(context).textTheme;

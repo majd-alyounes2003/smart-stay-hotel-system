@@ -5,10 +5,9 @@ namespace App\Http\Controllers;
 use App\Models\MenuCategory;
 use App\Models\MenuItem;
 use App\Models\TableReservation;
+use App\Services\ReservationService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
-use Illuminate\Support\Str;
-use Illuminate\Validation\ValidationException;
 
 // صفحة المطعم العامة + حجز طاولة
 class RestaurantController extends Controller
@@ -25,35 +24,15 @@ class RestaurantController extends Controller
         return view('restaurant.index', compact('categories', 'featured'));
     }
 
-    public function reserve(Request $request)
+    public function reserve(Request $request, ReservationService $service)
     {
         // حقل مخفي للحماية من السبام: البشر ما بيعبّوه
         if (filled($request->input('website'))) {
             return redirect()->route('booking', ['tab' => 'table']);
         }
 
-        $cfg = config('hotel.restaurant');
-        $data = $request->validate([
-            'name'       => ['required', 'string', 'min:2', 'max:100'],
-            'email'      => ['required', 'email:rfc', 'max:150'],
-            'phone'      => ['required', 'string', 'max:30', 'regex:/^[0-9+()\-\s]{6,30}$/'],
-            'date'       => ['required', 'date', 'after_or_equal:today', 'before_or_equal:' . now()->addDays($cfg['max_days_ahead'])->toDateString()],
-            'time'       => ['required', 'date_format:H:i', 'in:' . implode(',', self::timeSlots())],
-            'party_size' => ['required', 'integer', 'min:1', 'max:' . $cfg['max_party']],
-            'notes'      => ['nullable', 'string', 'max:500'],
-        ]);
-
-        // ما منقبل وقت فات اليوم
-        if (Carbon::parse("{$data['date']} {$data['time']}")->isPast()) {
-            throw ValidationException::withMessages(['time' => __('msg.time_in_past')]);
-        }
-
-        $reservation = TableReservation::create($data + [
-            'code'    => 'RT-' . strtoupper(Str::random(6)),
-            'user_id' => $request->user()?->id,
-            'status'  => 'pending',
-            'locale'  => app()->getLocale(),
-        ]);
+        $data = $request->validate(ReservationService::rules());
+        $reservation = $service->create($data, $request->user());
 
         return redirect()->route('reservation.confirmed')->with('reservation_id', $reservation->id);
     }

@@ -54,6 +54,14 @@ ThemeData buildTheme(String lang) {
   return base.copyWith(
     scaffoldBackgroundColor: Brand.cream,
     textTheme: text,
+    // Tabs sit on the dark burgundy app bar.
+    tabBarTheme: TabBarThemeData(
+      labelColor: Brand.cream,
+      unselectedLabelColor: Brand.beige.withValues(alpha: .75),
+      indicatorColor: Brand.beige,
+      dividerColor: Colors.transparent,
+      labelStyle: text.labelLarge?.copyWith(fontWeight: FontWeight.w600),
+    ),
     appBarTheme: AppBarTheme(
       backgroundColor: Brand.deepBurgundy,
       foregroundColor: Brand.cream,

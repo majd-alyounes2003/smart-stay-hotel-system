@@ -6,7 +6,10 @@ import '../theme.dart';
 
 /// Order tracking; refreshes by itself every 10 seconds.
 class OrdersScreen extends StatefulWidget {
-  const OrdersScreen({super.key});
+  const OrdersScreen({super.key, this.embedded = false});
+
+  /// Inside the "My stay" tab the page has no app bar of its own.
+  final bool embedded;
   @override
   State<OrdersScreen> createState() => _OrdersScreenState();
 }
@@ -51,7 +54,7 @@ class _OrdersScreenState extends State<OrdersScreen> {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     return Scaffold(
-      appBar: AppBar(title: Text(tr(context, 'orders.title')), actions: const [LanguageButton()]),
+      appBar: widget.embedded ? null : AppBar(title: Text(tr(context, 'orders.title')), actions: const [LanguageButton()]),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : RefreshIndicator(

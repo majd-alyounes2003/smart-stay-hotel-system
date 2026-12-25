@@ -14,12 +14,29 @@ dependencies:
   http: ^1.2.2                 # للاتصال بالـ API
   shared_preferences: ^2.3.2   # لحفظ الـ Token على الموبايل
   qr_flutter: ^4.1.0           # لرسم QR (المفتاح الرقمي)
-  google_fonts: ^6.2.1         # Tajawal / Amiri, Jost / Cormorant, Vazirmatn
+  google_fonts: ^6.2.1
+  url_launcher: ^6.3.1         # call, email and open the map from the contact page         # Tajawal / Amiri, Jost / Cormorant, Vazirmatn
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^4.0.0
+  flutter_launcher_icons: ^0.14.4   # app icon = the website's logo (assets/icon)
 
 flutter:
   uses-material-design: true
+
+# App icon generated from the website's logo: dart run flutter_launcher_icons
+flutter_launcher_icons:
+  android: true
+  ios: true
+  remove_alpha_ios: true
+  image_path: assets/icon/icon.png
+  adaptive_icon_background: "#42121D"
+  adaptive_icon_foreground: assets/icon/foreground.png
+  web:
+    generate: true
+    image_path: assets/icon/icon.png
+    background_color: "#42121D"
+    theme_color: "#641E2B"
+

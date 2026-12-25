@@ -12,7 +12,10 @@ Color bookingStatusColor(String s) => switch (s) {
     };
 
 class BookingsScreen extends StatefulWidget {
-  const BookingsScreen({super.key});
+  const BookingsScreen({super.key, this.embedded = false});
+
+  /// Inside the "My stay" tab the page has no app bar of its own.
+  final bool embedded;
   @override
   State<BookingsScreen> createState() => _BookingsScreenState();
 }
@@ -35,7 +38,7 @@ class _BookingsScreenState extends State<BookingsScreen> {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     return Scaffold(
-      appBar: AppBar(title: Text(tr(context, 'bookings.title')), actions: const [LanguageButton()]),
+      appBar: widget.embedded ? null : AppBar(title: Text(tr(context, 'bookings.title')), actions: const [LanguageButton()]),
       body: RefreshIndicator(
         onRefresh: _refresh,
         child: FutureBuilder(

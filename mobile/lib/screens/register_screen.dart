@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import '../l10n/l10n.dart';
 import '../services/api.dart';
 import '../theme.dart';
-import 'home_screen.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -30,7 +29,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
         'allergies': _allergies.text.trim(),
       });
       if (!mounted) return;
-      Navigator.pushAndRemoveUntil(context, MaterialPageRoute(builder: (_) => const HomeScreen()), (_) => false);
+      Navigator.popUntil(context, (route) => route.isFirst);
     } on ApiException catch (e) {
       setState(() => _error = e.firstError);
     } catch (_) {

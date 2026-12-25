@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import '../config.dart';
@@ -32,15 +33,22 @@ class Api {
   static String? _token;
   static Map<String, dynamic>? currentUser;
 
+  /// True while a guest is signed in; screens listen to it to refresh.
+  static final session = ValueNotifier<bool>(false);
+
   static Future<void> loadToken() async {
     final prefs = await SharedPreferences.getInstance();
     _token = prefs.getString('token');
+    session.value = _token != null;
   }
 
   static bool get isLoggedIn => _token != null;
+  static String? get token => _token;
 
   static Future<void> _saveToken(String? token) async {
     _token = token;
+    session.value = token != null;
+    if (token == null) currentUser = null;
     final prefs = await SharedPreferences.getInstance();
     if (token == null) {
       await prefs.remove('token');

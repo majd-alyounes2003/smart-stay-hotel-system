@@ -23,6 +23,9 @@ class Config {
 
   static String get baseUrl => _saved ?? defaultUrl;
 
+  /// The website itself (the API address without "/api").
+  static String get siteRoot => baseUrl.replaceAll(RegExp(r'/api/?$'), '');
+
   static Future<void> load() async {
     final prefs = await SharedPreferences.getInstance();
     _saved = prefs.getString(_prefKey);
