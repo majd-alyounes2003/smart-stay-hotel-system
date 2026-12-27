@@ -69,7 +69,7 @@ class DatabaseSeeder extends Seeder
         // [اسم عربي, سعر, حساسية, صورة, مميّز, وصف عربي, [en name, en desc], [fa name, fa desc]]
         $menu = [
             ['name' => ['مقبلات', 'Mezze & Starters', 'پیش‌غذاها'], 'items' => [
-                ['حمص بطحينة', 4, 'سمسم', 'https://images.unsplash.com/photo-1577805947697-89e18249d767?w=600', true,
+                ['حمص بطحينة', 4, 'سمسم', 'https://images.unsplash.com/photo-1637949385162-e416fb15b2ce?w=600', true,
                     'حمص ناعم بالطحينة وزيت الزيتون البكر.', ['Hummus with Tahini', 'Silky chickpea purée with tahini and extra-virgin olive oil.'], ['حمص با ارده', 'پوره لطیف نخود با ارده و روغن زیتون فرابکر.']],
                 ['متبل', 4, 'سمسم', null, false,
                     'باذنجان مشوي على الفحم مع الطحينة والليمون.', ['Moutabal', 'Charcoal-roasted aubergine with tahini and lemon.'], ['متبل', 'بادمجان کبابی روی ذغال با ارده و لیمو.']],

@@ -130,7 +130,7 @@ return [
         ['1517248135467-4c7edcad34c4', 'restaurant', 'gallery.cap.dining_room'],
         ['1414235077428-338989a2e8c0', 'restaurant', 'gallery.cap.evening'],
         ['1529006557810-274b9b2fc783', 'food', 'gallery.cap.grill'],
-        ['1577805947697-89e18249d767', 'food', 'gallery.cap.mezze'],
+        ['1637949385162-e416fb15b2ce', 'food', 'gallery.cap.mezze'],
         ['1618773928121-c32242e63f39', 'rooms', 'gallery.cap.bedroom'],
         ['1505253716362-afaea1d3d1af', 'food', 'gallery.cap.salad'],
         ['1542314831-068cd1dbfeeb', 'hotel', 'gallery.cap.night'],
