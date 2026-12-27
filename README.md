@@ -23,7 +23,13 @@ The website and the app are fully available in **Arabic**, **English** and **Per
 
 ## Quick start
 
-Website:
+On Windows, double-click **`start.bat`**. The first time, it installs the
+packages, creates `.env` and the database with demo data. After that it just
+starts the site, shows the address to use on the phone and opens the browser.
+Double-click **`update.bat`** to get the latest version (`git pull`,
+packages, database changes).
+
+Website, by hand:
 
 ```bash
 cd backend
