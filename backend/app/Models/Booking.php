@@ -21,11 +21,12 @@ class Booking extends Model
     // بنضيف المجموع الكلي واسم الحالة للـ JSON تلقائياً
     protected $appends = ['folio_total', 'status_label', 'nights'];
 
+    // status => translation key (lang/*.json)
     public const STATUSES = [
-        'confirmed'   => 'مؤكد',
-        'checked_in'  => 'مقيم حالياً',
-        'checked_out' => 'غادر',
-        'cancelled'   => 'ملغى',
+        'confirmed'   => 'booking_status.confirmed',
+        'checked_in'  => 'booking_status.checked_in',
+        'checked_out' => 'booking_status.checked_out',
+        'cancelled'   => 'booking_status.cancelled',
     ];
 
     public function user()
@@ -55,7 +56,7 @@ class Booking extends Model
 
     public function getStatusLabelAttribute(): string
     {
-        return self::STATUSES[$this->status] ?? $this->status;
+        return isset(self::STATUSES[$this->status]) ? __(self::STATUSES[$this->status]) : $this->status;
     }
 
     public function getNightsAttribute(): int

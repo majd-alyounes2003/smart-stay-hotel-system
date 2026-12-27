@@ -12,7 +12,7 @@ class OrderController extends Controller
 {
     public function menu(Request $request)
     {
-        $categories = MenuCategory::with(['items' => fn ($q) => $q->where('is_available', true)])
+        $categories = MenuCategory::with(['items' => fn ($q) => $q->where('is_available', true)->orderBy('id')])
             ->orderBy('sort')->get();
         $activeBooking = $request->user()?->activeBooking();
 
@@ -24,6 +24,7 @@ class OrderController extends Controller
         // من الفورم بيجي quantities[menu_item_id] = عدد
         $request->validate([
             'quantities'   => ['required', 'array'],
+            'quantities.*' => ['nullable', 'integer', 'min:0', 'max:20'],
             'type'         => ['required', 'in:room_service,table'],
             'table_number' => ['required_if:type,table', 'nullable', 'string', 'max:10'],
             'notes'        => ['nullable', 'string', 'max:255'],
@@ -36,7 +37,7 @@ class OrderController extends Controller
             ->all();
 
         if (empty($items)) {
-            return back()->withErrors(['items' => 'اختار طبق واحد عالأقل.'])->withInput();
+            return back()->withErrors(['items' => __('msg.choose_one_dish')])->withInput();
         }
 
         $service->create($request->user(), [
@@ -48,7 +49,7 @@ class OrderController extends Controller
             'notes'           => $request->input('notes'),
         ]);
 
-        return redirect()->route('orders.index')->with('success', 'وصل طلبك للمطبخ!');
+        return redirect()->route('orders.index')->with('success', ['msg.order_sent']);
     }
 
     public function index(Request $request)

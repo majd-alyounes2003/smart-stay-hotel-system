@@ -34,6 +34,11 @@ class User extends Authenticatable
         return $this->hasMany(Order::class);
     }
 
+    public function tableReservations()
+    {
+        return $this->hasMany(TableReservation::class);
+    }
+
     public function isStaff(): bool
     {
         return in_array($this->role, ['admin', 'receptionist', 'chef']);
@@ -49,5 +54,11 @@ class User extends Authenticatable
     public function allergyList(): array
     {
         return array_values(array_filter(array_map('trim', explode(',', (string) $this->allergies))));
+    }
+
+    /** Allergies as canonical keys (works whatever language the guest typed them in). */
+    public function allergyKeys(): array
+    {
+        return array_values(array_unique(array_map('allergen_key', $this->allergyList())));
     }
 }

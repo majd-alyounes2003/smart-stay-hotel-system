@@ -2,11 +2,16 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasTranslations;
 use Illuminate\Database\Eloquent\Model;
 
 class MenuCategory extends Model
 {
-    protected $fillable = ['name', 'sort'];
+    use HasTranslations;
+
+    protected $fillable = ['name', 'translations', 'sort'];
+
+    protected $appends = ['localized_name'];
 
     public function items()
     {

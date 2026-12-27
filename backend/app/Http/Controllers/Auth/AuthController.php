@@ -10,8 +10,9 @@ use Illuminate\Support\Facades\Auth;
 // تسجيل الدخول والخروج وإنشاء حساب للموقع
 class AuthController extends Controller
 {
-    public function showLogin()
+    public function showLogin(Request $request)
     {
+        $this->rememberRedirect($request);
         return view('auth.login');
     }
 
@@ -23,7 +24,7 @@ class AuthController extends Controller
         ]);
 
         if (! Auth::attempt($credentials, $request->boolean('remember'))) {
-            return back()->withErrors(['email' => 'الإيميل أو كلمة السر غلط.'])->onlyInput('email');
+            return back()->withErrors(['email' => __('msg.invalid_credentials')])->onlyInput('email');
         }
 
         $request->session()->regenerate();
@@ -31,17 +32,30 @@ class AuthController extends Controller
         return redirect()->intended($this->homeFor(Auth::user()));
     }
 
-    public function showRegister()
+    public function showRegister(Request $request)
     {
+        $this->rememberRedirect($request);
         return view('auth.register');
+    }
+
+    /**
+     * "?redirect=/search?..." brings the visitor back to what they were doing
+     * (e.g. the room they chose) after signing in. Only local paths are accepted.
+     */
+    private function rememberRedirect(Request $request): void
+    {
+        $to = (string) $request->query('redirect', '');
+        if ($to !== '' && str_starts_with($to, '/') && ! str_starts_with($to, '//') && ! str_contains($to, '\\')) {
+            $request->session()->put('url.intended', url($to));
+        }
     }
 
     public function register(Request $request)
     {
         $data = $request->validate([
             'name'      => ['required', 'string', 'max:100'],
-            'email'     => ['required', 'email', 'unique:users,email'],
-            'phone'     => ['nullable', 'string', 'max:20'],
+            'email'     => ['required', 'email', 'max:150', 'unique:users,email'],
+            'phone'     => ['nullable', 'string', 'max:20', 'regex:/^[0-9+()\-\s]{6,20}$/'],
             'password'  => ['required', 'min:8', 'confirmed'],
             'allergies' => ['nullable', 'string', 'max:255'],
         ]);
@@ -52,7 +66,7 @@ class AuthController extends Controller
         Auth::login($user);
         $request->session()->regenerate();
 
-        return redirect()->route('home')->with('success', 'أهلاً فيك! انعمل حسابك بنجاح.');
+        return redirect()->intended(route('home'))->with('success', ['msg.welcome_registered']);
     }
 
     public function logout(Request $request)

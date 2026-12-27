@@ -37,12 +37,12 @@ class BookingController extends Controller
     public function checkIn(Booking $booking)
     {
         $this->service->checkIn($booking);
-        return back()->with('success', "تم تسجيل وصول {$booking->user->name}.");
+        return back()->with('success', ['msg.checked_in', ['name' => $booking->user->name]]);
     }
 
     public function checkOut(Booking $booking)
     {
         $this->service->checkOut($booking);
-        return back()->with('success', "تمت المغادرة والدفع: {$booking->folio_total}$");
+        return back()->with('success', ['msg.checked_out', ['total' => money($booking->folio_total, 2)]]);
     }
 }

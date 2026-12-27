@@ -38,7 +38,7 @@ class AuthController extends Controller
         $user = User::where('email', $data['email'])->first();
 
         if (! $user || ! Hash::check($data['password'], $user->password)) {
-            throw ValidationException::withMessages(['email' => 'الإيميل أو كلمة السر غلط.']);
+            throw ValidationException::withMessages(['email' => __('msg.invalid_credentials')]);
         }
 
         return response()->json([
@@ -50,7 +50,7 @@ class AuthController extends Controller
     public function logout(Request $request)
     {
         $request->user()->currentAccessToken()->delete();
-        return response()->json(['message' => 'تم تسجيل الخروج.']);
+        return response()->json(['message' => __('msg.logged_out')]);
     }
 
     public function me(Request $request)

@@ -24,7 +24,7 @@ class BookingController extends Controller
             'room_type_id' => ['required', 'exists:room_types,id'],
             'check_in'     => ['required', 'date', 'after_or_equal:today'],
             'check_out'    => ['required', 'date', 'after:check_in'],
-            'guests'       => ['required', 'integer', 'min:1'],
+            'guests'       => ['required', 'integer', 'min:1', 'max:10'],
         ]);
 
         $booking = $this->service->create(
@@ -32,7 +32,7 @@ class BookingController extends Controller
         );
 
         return redirect()->route('bookings.show', $booking)
-            ->with('success', "تم الحجز بنجاح! رمز الحجز: {$booking->code}");
+            ->with('success', ['msg.booking_created', ['code' => $booking->code]]);
     }
 
     // تفاصيل الحجز + الفاتورة الموحّدة
@@ -47,6 +47,6 @@ class BookingController extends Controller
     {
         abort_unless($booking->user_id === $request->user()->id, 403);
         $this->service->cancel($booking);
-        return back()->with('success', 'انلغى الحجز.');
+        return back()->with('success', ['msg.booking_cancelled']);
     }
 }

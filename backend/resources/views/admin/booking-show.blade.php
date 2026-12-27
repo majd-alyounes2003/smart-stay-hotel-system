@@ -1,32 +1,42 @@
 @extends('layouts.app')
-@section('title', 'حجز ' . $booking->code)
+@section('title', 'meta.booking_detail.title')
+@section('title_params', json_encode(['code' => $booking->code]))
+@section('header', 'solid')
+@section('noindex', '1')
+
 @section('content')
-<a href="{{ route('admin.bookings') }}" class="small">← رجوع للحجوزات</a>
-<div class="row g-4 mt-1">
-    <div class="col-md-5">
-        <div class="card p-4">
-            <h5>{{ $booking->code }} <span class="badge bg-secondary">{{ $booking->status_label }}</span></h5>
-            <p class="mb-1"><b>النزيل:</b> {{ $booking->user->name }} ({{ $booking->user->email }})</p>
-            <p class="mb-1"><b>الموبايل:</b> {{ $booking->user->phone ?? '-' }}</p>
-            <p class="mb-1"><b>الحساسيات:</b> {{ $booking->user->allergies ?? 'لا يوجد' }}</p>
-            <p class="mb-1"><b>الغرفة:</b> {{ $booking->room->number }} ({{ $booking->room->roomType->name }})</p>
-            <p class="mb-0"><b>الفترة:</b> {{ $booking->check_in->format('Y-m-d') }} ← {{ $booking->check_out->format('Y-m-d') }}</p>
+<div class="container-xxl py-5">
+    <a href="{{ route('admin.bookings') }}" class="link-arrow small mb-3"><i class="bi bi-arrow-left flip-rtl"></i> {{ t('admin.bookings.back') }}</a>
+    <div class="row g-4">
+        <div class="col-lg-5">
+            <div class="card-lux card-lux-body">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h1 class="booking-code h4 mb-0">{{ $booking->code }}</h1>
+                    @include('partials.status-badge', ['status' => $booking->status, 'map' => \App\Models\Booking::STATUSES])
+                </div>
+                <dl class="row mb-0 small">
+                    <dt class="col-5 text-muted fw-normal">{{ t('admin.col.guest') }}</dt><dd class="col-7">{{ $booking->user->name }}<br><span class="text-muted">{{ $booking->user->email }}</span></dd>
+                    <dt class="col-5 text-muted fw-normal">{{ t('form.phone') }}</dt><dd class="col-7" dir="ltr">{{ $booking->user->phone ?? '—' }}</dd>
+                    <dt class="col-5 text-muted fw-normal">{{ t('admin.col.allergies') }}</dt><dd class="col-7">{{ $booking->user->allergies ?: '—' }}</dd>
+                    <dt class="col-5 text-muted fw-normal">{{ t('admin.col.room') }}</dt><dd class="col-7">{{ $booking->room->number }} ({{ tm($booking->room->roomType, 'name') }})</dd>
+                    <dt class="col-5 text-muted fw-normal">{{ t('admin.col.dates') }}</dt><dd class="col-7" dir="ltr">{{ $booking->check_in->format('Y-m-d') }} → {{ $booking->check_out->format('Y-m-d') }}</dd>
+                    <dt class="col-5 text-muted fw-normal">{{ t('form.guests') }}</dt><dd class="col-7 mb-0">{{ $booking->guests }}</dd>
+                </dl>
+            </div>
         </div>
-    </div>
-    <div class="col-md-7">
-        <div class="card p-4">
-            <h5>الفاتورة الموحّدة (Folio)</h5>
-            <table class="table">
-                @foreach($booking->folioItems as $item)
-                    <tr><td>{{ $item->description }}</td><td class="text-end">${{ number_format($item->amount, 2) }}</td></tr>
-                @endforeach
-                <tr class="fw-bold"><td>المجموع</td><td class="text-end">${{ number_format($booking->folio_total, 2) }}</td></tr>
-            </table>
-            @if($booking->status === 'confirmed')
-                <form method="POST" action="{{ route('admin.bookings.checkin', $booking) }}">@csrf<button class="btn btn-success">تسجيل الوصول (Check-in)</button></form>
-            @elseif($booking->status === 'checked_in')
-                <form method="POST" action="{{ route('admin.bookings.checkout', $booking) }}">@csrf<button class="btn btn-warning">المغادرة والدفع (Check-out)</button></form>
-            @endif
+        <div class="col-lg-7">
+            <div class="card-lux card-lux-body">
+                {{ t('folio.title', [], 'h2', 'h4 mb-3') }}
+                @include('partials.folio')
+                <div class="d-flex gap-2 mt-3">
+                    @if($booking->status === 'confirmed')
+                        <form method="POST" action="{{ route('admin.bookings.checkin', $booking) }}">@csrf<button class="btn btn-wine"><i class="bi bi-box-arrow-in-right"></i> {{ t('admin.check_in') }}</button></form>
+                    @elseif($booking->status === 'checked_in')
+                        <form method="POST" action="{{ route('admin.bookings.checkout', $booking) }}" {{ confirm_attrs('admin.check_out_confirm', ['total' => money($booking->folio_total, 2)]) }}>@csrf<button class="btn btn-wine"><i class="bi bi-box-arrow-right"></i> {{ t('admin.check_out') }}</button></form>
+                    @endif
+                    <button type="button" class="btn btn-quiet no-print" onclick="window.print()"><i class="bi bi-printer"></i> {{ t('common.print') }}</button>
+                </div>
+            </div>
         </div>
     </div>
 </div>
